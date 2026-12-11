@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="si"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin • Study Bot</title>
+<style>
+:root{--bg:#e9eff6;--card:#fbfdff;--ink:#17233a;--mute:#5b6b85;--line:#c9d6e6;--mark:#ffd84a;--green:#18a558;--red:#d6453d;--blue:#2f5fd0;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1726;--card:#16213a;--ink:#e8eef9;--mute:#93a3bf;--line:#243251;--mark:#e9c21f;--blue:#7aa2ff}}
+*{box-sizing:border-box;margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+body{background:var(--bg);color:var(--ink);padding:20px 14px 60px}
+.wrap{max-width:900px;margin:auto}
+h1{font-size:26px;margin-bottom:14px}
+h2{font-size:15px;margin:26px 0 10px;color:var(--mute);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.box{background:var(--card);border:1.5px solid var(--ink);border-radius:12px;padding:14px}
+.box b{display:block;font-size:28px}.box span{font-size:12px;color:var(--mute)}
+.card{background:var(--card);border:1.5px solid var(--ink);border-radius:12px;padding:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);border:1.5px solid var(--line);padding:12px 14px;border-radius:12px;margin-bottom:8px}
+.row .info{min-width:0;flex:1}
+.name{font-weight:700;font-size:16px}
+small,.sub{color:var(--mute);font-size:12px;word-break:break-all}
+input,select{padding:11px 12px;border-radius:10px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);font-size:15px;flex:1;min-width:0}
+input[type=number]{max-width:90px;flex:none}
+button{padding:10px 14px;border:1.5px solid var(--ink);border-radius:10px;background:var(--mark);color:#1b1b1b;cursor:pointer;font-weight:700;font-size:14px}
+button.d{background:var(--red);color:#fff;border-color:var(--red)}button.g{background:transparent;color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.f{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.acts{display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:8px;background:var(--red)}.dot.on{background:var(--green)}
+.chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.chip{font-size:17px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:1px 6px}
+.tag{font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;background:var(--line);color:var(--ink);margin-left:6px}
+.tag.v{background:var(--blue);color:#fff}
+#login{max-width:340px;margin:20vh auto;text-align:center}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+</style></head><body>
+<div class="wrap">
+<div id="login"><h1>Admin</h1><div class="f"><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><button id="lg">Login</button></div></div>
+
+<div id="app" hidden>
+  <h1>Admin panel</h1>
+  <div class="grid">
+    <div class="box"><b id="a1">0</b><span>Total users</span></div>
+    <div class="box"><b id="a2">0</b><span>Online bots</span></div>
+    <div class="box"><b id="a3">0</b><span>Channels</span></div>
+    <div class="box"><b id="a4">0</b><span>Total reacts</span></div>
+  </div>
+
+  <h2>Add channel</h2>
+  <div class="card">
+    <div class="f" style="margin-bottom:8px"><input id="link" placeholder="https://whatsapp.com/channel/XXXX"></div>
+    <div class="f"><input id="emo" placeholder="Me channel ekata emoji (optional): 🔥 ❤️ 👍"><button id="addb">Add channel</button></div>
+    <small>Channel eke nama automatically WhatsApp eken gannawa. Online bot kenek inna oni.</small>
+  </div>
+
+  <h2>Channels</h2>
+  <div class="f" style="margin-bottom:8px"><button class="g" id="refb">Refresh names</button></div>
+  <div id="chs"></div>
+
+  <h2>Reaction settings</h2>
+  <div class="card">
+    <div class="f" style="margin-bottom:10px"><b>Auto react:</b><button id="rt" class="g"></button></div>
+    <div class="f" style="margin-bottom:10px"><b style="min-width:110px">Default emojis</b><input id="defEm" placeholder="❤️ 🔥 😍 👍"><button id="defb">Save</button></div>
+    <small>Emoji nathi channels walata me list eka use wenawa. Kahala save kaloth built-in list ekata yanawa.</small>
+    <div class="f" style="margin:14px 0 8px"><b style="min-width:110px">Emoji choose</b>
+      <select id="mode"><option value="random">Random (har post ekatama wenas)</option><option value="cycle">Cycle (list eka order eke)</option><option value="first">First only (hamadama paata emoji eka)</option></select></div>
+    <div class="f"><b style="min-width:110px">React delay (s)</b><input id="dmin" type="number" min="0" max="120" aria-label="min delay"> <span>to</span> <input id="dmax" type="number" min="0" max="120" aria-label="max delay"><button id="setb">Save</button></div>
+    <small>Bot kenek post ekak awama react karanna kalin ithin seconds min–max athara random wait ekak karanawa.</small>
+  </div>
+
+  <h2>Users</h2><div id="us"></div>
+</div>
+</div>
+<div id="toast" role="status"></div>
+<script>
+let PW=sessionStorage.pw||'',R=true,CH=[],DEF=[],first=true;
+const $=id=>document.getElementById(id);
+const api=(u,m='GET',b)=>fetch(u,{method:m,headers:{'Content-Type':'application/json','x-admin':PW},body:b?JSON.stringify(b):undefined}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error);return d});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let tt;const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),2600)};
+const fail=e=>toast('⚠ '+e.message);
+const busy=async(btn,fn)=>{const t=btn.textContent;btn.disabled=true;btn.textContent='...';try{await fn()}catch(e){fail(e)}btn.disabled=false;btn.textContent=t};
+const fmt=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'K':String(n||0);
+
+async function load(quiet=true){
+  try{
+    const d=await api('/api/admin/overview');
+    $('login').hidden=true;$('app').hidden=false;
+    $('a1').textContent=d.users.length;$('a2').textContent=d.online;$('a3').textContent=d.channels.length;$('a4').textContent=d.stats.reacts;
+    R=d.react;CH=d.channels;DEF=d.defaultEmojis;
+    $('rt').textContent=R?'ON ✅ (click to stop)':'OFF ⛔ (click to start)';
+    if(first||!['defEm','mode','dmin','dmax'].includes(document.activeElement.id)){
+      if(document.activeElement!==$('defEm'))$('defEm').value=d.customDefault?DEF.join(' '):'';
+      $('defEm').placeholder='Default: '+DEF.join(' ');
+      if(first){$('mode').value=d.mode;$('dmin').value=d.delayMin;$('dmax').value=d.delayMax}
+    }
+    first=false;
+    $('chs').innerHTML=CH.map((c,i)=>`<div class="row"><div class="info">
+      <div class="name">📢 ${esc(c.name)}${c.verified?'<span class="tag v">verified</span>':''}</div>
+      <div class="sub">${c.subscribers?fmt(c.subscribers)+' followers • ':''}reacts: ${d.stats.ch[c.jid]||0}</div>
+      <div class="sub">${esc(c.jid)}</div>
+      <div class="chips">${c.emojis&&c.emojis.length?c.emojis.map(e=>`<span class="chip">${esc(e)}</span>`).join(''):`<small>Default: ${esc(DEF.join(' '))}</small>`}</div></div>
+      <div class="acts"><button data-e="${i}">Edit emoji</button><button class="d" data-r="${i}">Remove</button></div></div>`).join('')||'<small>Channels nෑ</small>';
+    $('us').innerHTML=d.users.map(u=>`<div class="row"><div><span class="dot ${u.online?'on':''}"></span>${esc(u.num)} <small>${u.online?'online':'offline'}</small></div><button class="d" data-u="${esc(u.num)}">Remove</button></div>`).join('')||'<small>Users nෑ</small>';
+  }catch(e){if(PW&&!quiet)fail(e);if(e.message==='Wrong password'){sessionStorage.removeItem('pw');PW=''}}
+}
+$('lg').onclick=()=>{PW=$('pw').value;sessionStorage.pw=PW;first=true;load(false)};
+$('pw').onkeydown=e=>{if(e.key==='Enter')$('lg').click()};
+
+$('addb').onclick=e=>busy(e.target,async()=>{const r=await api('/api/admin/channel','POST',{link:$('link').value,emojis:$('emo').value});$('link').value='';$('emo').value='';toast('✅ Added: '+r.name);load()});
+$('refb').onclick=e=>busy(e.target,async()=>{await api('/api/admin/channels/refresh','POST');toast('Names updated');load()});
+$('defb').onclick=e=>busy(e.target,async()=>{await api('/api/admin/default-emojis','POST',{emojis:$('defEm').value});toast('Saved ✅');load()});
+$('setb').onclick=e=>busy(e.target,async()=>{await api('/api/admin/react-settings','POST',{mode:$('mode').value,delayMin:$('dmin').value,delayMax:$('dmax').value});toast('Saved ✅');load()});
+$('rt').onclick=async()=>{try{await api('/api/admin/react','POST',{enabled:!R});load()}catch(e){fail(e)}};
+
+$('chs').onclick=async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  try{
+    if(b.dataset.e!==undefined){
+      const c=CH[b.dataset.e];
+      const v=prompt('Me channel ekata emoji (space walin wen karanna).\nKahala dammoth default use wenawa.',(c.emojis||[]).join(' '));
+      if(v===null)return;
+      await api('/api/admin/channel/'+encodeURIComponent(c.jid)+'/emojis','PUT',{emojis:v});toast('Saved ✅');load();
+    }else if(b.dataset.r!==undefined){
+      const c=CH[b.dataset.r];
+      if(confirm(c.name+' remove karanawada?')){await api('/api/admin/channel/'+encodeURIComponent(c.jid),'DELETE');load()}
+    }
+  }catch(err){fail(err)}
+};
+$('us').onclick=async e=>{
+  const b=e.target.closest('button[data-u]');if(!b)return;
+  if(confirm(b.dataset.u+' remove karanawada? (logout + data delete)')){try{await api('/api/admin/user/'+b.dataset.u,'DELETE');load()}catch(err){fail(err)}}
+};
+if(PW)load();setInterval(()=>{if(PW)load()},5000);
+</script></body></html>

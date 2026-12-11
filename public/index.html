@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="si"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connect your WhatsApp • Study Bot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#e9eff6;--line:#c9d6e6;--ink:#17233a;--mute:#5b6b85;--card:#fbfdff;
+  --mark:#ffd84a;--green:#18a558;--red:#d6453d;--blue:#2f5fd0;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){:root{--paper:#0f1726;--line:#1d2a42;--ink:#e8eef9;--mute:#93a3bf;--card:#16213a;--mark:#e9c21f;--blue:#7aa2ff}}
+*{box-sizing:border-box;margin:0}
+body{font-family:Figtree,system-ui,sans-serif;color:var(--ink);background:var(--paper);
+  background-image:repeating-linear-gradient(to bottom,transparent 0 31px,var(--line) 31px 32px);
+  min-height:100vh;padding:28px 16px 48px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 auto 0 56px;width:2px;background:#e8837a55;pointer-events:none}
+main{max-width:980px;margin:0 auto;display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){main{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:start}header{grid-column:1/-1}}
+h1,h2{font-family:'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.02em}
+header h1{font-size:clamp(30px,5vw,46px);font-weight:800;line-height:1.05}
+header h1 span{background:linear-gradient(transparent 58%,var(--mark) 58% 92%,transparent 92%)}
+header p{color:var(--mute);margin-top:8px;max-width:52ch}
+.live{display:flex;gap:18px;margin-top:14px;font-size:14px;color:var(--mute)}
+.live b{color:var(--ink);font-size:18px;margin-right:4px}
+.live i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px}
+.panel{background:var(--card);border:1.5px solid var(--ink);border-radius:14px;padding:20px;box-shadow:5px 5px 0 var(--ink)}
+.tabs{display:flex;gap:6px;margin-bottom:18px;border-bottom:1.5px solid var(--line)}
+.tab{font:600 15px Figtree,sans-serif;background:none;border:0;padding:10px 14px;color:var(--mute);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1.5px}
+.tab[aria-selected=true]{color:var(--ink);border-color:var(--mark)}
+.tab:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+label{font-weight:600;font-size:14px;display:block;margin-bottom:6px}
+input{width:100%;padding:13px 14px;font:500 17px Figtree,sans-serif;color:var(--ink);background:var(--paper);border:1.5px solid var(--ink);border-radius:10px}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 14px}
+.btn{width:100%;padding:14px;font:700 16px 'Bricolage Grotesque',sans-serif;color:#10200f;background:var(--mark);border:1.5px solid var(--ink);border-radius:10px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:none;margin-top:10px;font-size:14px;padding:10px}
+[hidden]{display:none!important}
+#out{margin-top:18px}
+.codewrap{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.codewrap span{font:800 30px 'Bricolage Grotesque',sans-serif;width:38px;height:50px;display:grid;place-items:center;background:var(--mark);color:#1b1b1b;border:1.5px solid var(--ink);border-radius:8px}
+.codewrap em{align-self:center;font-style:normal;color:var(--mute);font-weight:700}
+.center{text-align:center}
+.state{display:flex;gap:10px;align-items:center;justify-content:center;font-weight:600;margin-top:10px}
+.spin{width:16px;height:16px;border:3px solid var(--line);border-top-color:var(--ink);border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.ok{color:var(--green)}.err{color:var(--red);font-weight:600}
+#qrimg{width:min(280px,100%);aspect-ratio:1;background:#fff;border:1.5px solid var(--ink);border-radius:12px;padding:8px;margin:6px auto;display:block}
+.qrph{width:min(280px,100%);aspect-ratio:1;margin:6px auto;border:1.5px dashed var(--mute);border-radius:12px;display:grid;place-items:center;color:var(--mute)}
+/* guide */
+.guide h2{font-size:22px;margin-bottom:4px}
+.guide>p{color:var(--mute);font-size:14px;margin-bottom:14px}
+.stage{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center}
+@media(max-width:520px){.stage{grid-template-columns:1fr}.phone{margin:auto}}
+.phone{width:150px;height:290px;border:2.5px solid var(--ink);border-radius:22px;background:var(--paper);padding:8px;position:relative;overflow:hidden}
+.phone::before{content:"";position:absolute;top:5px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:3px;background:var(--ink)}
+.bar{margin-top:10px;background:#128c4a;color:#fff;font:700 11px Figtree;padding:7px 8px;border-radius:6px 6px 0 0}
+.rows{background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 6px 6px;min-height:208px;padding:4px 0}
+.row{font-size:10.5px;padding:8px 9px;border-bottom:1px solid var(--line);color:var(--ink);position:relative}
+.row.t{outline:2px solid var(--mark);outline-offset:-2px;background:#ffd84a33}
+.row.t::after{content:"";position:absolute;right:10px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--mark);border:1.5px solid var(--ink);animation:tap 1.1s ease-out infinite}
+@keyframes tap{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.8);opacity:0}}
+.fake-code{display:flex;gap:2px;justify-content:center;padding:14px 4px}
+.fake-code b{width:13px;height:18px;border-bottom:2px solid var(--ink);font-size:11px;text-align:center}
+.fake-qr{width:96px;height:96px;margin:14px auto;background:conic-gradient(var(--ink) 25%,#fff 0 50%,var(--ink) 0 75%,#fff 0) 0 0/16px 16px;border:5px solid #fff;outline:1.5px solid var(--ink)}
+.steps{list-style:none;padding:0;display:grid;gap:6px}
+.steps button{all:unset;box-sizing:border-box;width:100%;cursor:pointer;padding:9px 11px;border-radius:9px;border:1.5px solid transparent;font-size:14px;color:var(--mute);display:flex;gap:10px}
+.steps button:focus-visible{outline:3px solid var(--blue)}
+.steps button[aria-current=step]{color:var(--ink);border-color:var(--ink);background:var(--paper);font-weight:600}
+.steps .n{flex:none;width:22px;height:22px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--ink)}
+.steps [aria-current=step] .n{background:var(--mark)}
+video,.gif{width:100%;max-height:420px;border:1.5px solid var(--ink);border-radius:12px;background:#000;object-fit:contain}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+@media(prefers-reduced-motion:reduce){.row.t::after,.spin{animation:none}}
+</style></head><body>
+<main>
+<header>
+  <h1>Oyage WhatsApp eka <span>connect</span> karanna</h1>
+  <p>Pairing code ekakin hari QR ekakin hari, vinadiyakin bot ekata link wenna puluwan.</p>
+  <div class="live"><span><i></i><b id="on">0</b>online</span><span><b id="tot">0</b>total users</span></div>
+</header>
+
+<section class="panel" aria-label="Connect">
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-code" aria-selected="true" aria-controls="p-code">Pairing code</button>
+    <button class="tab" role="tab" id="t-qr" aria-selected="false" aria-controls="p-qr">QR code</button>
+  </div>
+
+  <div id="p-code" role="tabpanel" aria-labelledby="t-code">
+    <label for="num">WhatsApp number (country code ekka)</label>
+    <input id="num" placeholder="94771234567" inputmode="numeric" autocomplete="tel">
+    <p class="hint">+ nathuwa, spaces nathuwa. Udaharana: 94771234567</p>
+    <button class="btn" id="btn" type="button">Get pairing code</button>
+    <div id="out" class="center" aria-live="polite"></div>
+  </div>
+
+  <div id="p-qr" role="tabpanel" aria-labelledby="t-qr" hidden>
+    <p class="hint" style="margin-top:0">Number eka type karanna oni na. QR eka scan karoth hari.</p>
+    <div id="qrbox" class="qrph">QR eka thama nෑ</div>
+    <button class="btn" id="qbtn" type="button">Show QR code</button>
+    <div id="qout" class="center" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="panel guide" aria-label="How to link">
+  <h2>Link karanne kohomada</h2>
+  <p id="gsub">Phone eke WhatsApp eke me steps tika karanna.</p>
+  <div id="media" hidden></div>
+  <div class="stage" id="anim">
+    <div class="phone" aria-hidden="true"><div class="bar" id="gbar"></div><div class="rows" id="grows"></div></div>
+    <ol class="steps" id="gsteps"></ol>
+  </div>
+  <p class="note">Linked devices wala bot eka "Ubuntu / Chrome" kiyala penawi. Eka ain kaloth bot eka disconnect wenawa.</p>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+/* ---------- live stats ---------- */
+async function stats(){try{const r=await (await fetch('/api/stats')).json();$('on').textContent=r.online;$('tot').textContent=r.total}catch{}}
+stats();setInterval(stats,5000);
+
+/* ---------- tabs ---------- */
+let mode='code';
+function setTab(m){
+  mode=m;
+  for(const k of ['code','qr']){$('t-'+k).setAttribute('aria-selected',k===m);$('p-'+k).hidden=k!==m}
+  buildGuide();
+}
+$('t-code').onclick=()=>setTab('code');$('t-qr').onclick=()=>setTab('qr');
+
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||'Error');return d});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- pairing code ---------- */
+let poll;
+$('btn').onclick=async()=>{
+  clearInterval(poll);
+  const btn=$('btn'),out=$('out');btn.disabled=true;
+  out.innerHTML='<div class="state"><span class="spin"></span>Code eka hadanawa...</div>';
+  try{
+    const number=$('num').value.replace(/\D/g,'');
+    const d=await post('/api/pair',{number});
+    const raw=d.code.replace(/\W/g,'');
+    out.innerHTML=`<div>Me code eka WhatsApp eke type karanna</div>
+      <div class="codewrap" id="cw">${[...raw].map((c,i)=>(i===4?'<em>-</em>':'')+`<span>${esc(c)}</span>`).join('')}</div>
+      <button class="btn ghost" id="cp" type="button">Copy code</button>
+      <div class="state" id="cs"><span class="spin"></span>Link wenakan inne...</div>`;
+    $('cp').onclick=()=>{navigator.clipboard?.writeText(raw);$('cp').textContent='Copied ✔'};
+    const t0=Date.now();
+    poll=setInterval(async()=>{
+      try{
+        const {status}=await (await fetch('/api/status/'+number)).json();
+        if(status==='online'){clearInterval(poll);$('cs').innerHTML='<span class="ok">✅ Connected! WhatsApp eke <b>.menu</b> kiyala yawala balanna.</span>'}
+        else if(status==='none'||Date.now()-t0>180000){clearInterval(poll);$('cs').innerHTML='<span class="err">Code eka expire una. Aye try karanna.</span>'}
+      }catch{}
+    },3000);
+  }catch(e){out.innerHTML=`<div class="err">${esc(e.message)}</div>`}
+  btn.disabled=false;
+};
+
+/* ---------- QR ---------- */
+let qpoll;
+$('qbtn').onclick=async()=>{
+  clearInterval(qpoll);
+  const b=$('qbtn'),box=$('qrbox'),o=$('qout');b.disabled=true;
+  box.className='qrph';box.innerHTML='<span class="spin"></span>';o.textContent='';
+  try{
+    const {id}=await post('/api/qr');
+    const tick=async()=>{
+      try{
+        const d=await (await fetch('/api/qr/'+id)).json();
+        if(d.status==='qr'){box.className='';box.innerHTML=`<img id="qrimg" alt="WhatsApp link QR code" src="${d.qr}">`;o.innerHTML='<div class="state"><span class="spin"></span>Scan karanna...</div>'}
+        else if(d.status==='connected'){clearInterval(qpoll);box.className='qrph';box.textContent='✅';o.innerHTML=`<div class="ok state">Connected: ${esc(d.number)}<br>WhatsApp eke .menu kiyala yawanna</div>`;b.disabled=false}
+        else if(d.status==='failed'){clearInterval(qpoll);box.className='qrph';box.textContent='QR eka expire una';o.innerHTML=`<div class="err">${esc(d.error||'Failed')}. Aye try karanna.</div>`;b.disabled=false}
+      }catch{}
+    };
+    qpoll=setInterval(tick,2000);tick();
+  }catch(e){box.className='qrph';box.textContent='—';o.innerHTML=`<div class="err">${esc(e.message)}</div>`;b.disabled=false}
+};
+
+/* ---------- guide: real video/gif if present, else animated walkthrough ---------- */
+const GUIDE={
+ code:[
+  {t:'WhatsApp open karala ⋮ / Settings yanna',bar:'WhatsApp',rows:['Chats','<b>Settings</b>','Starred messages'],hit:1},
+  {t:'<b>Linked devices</b> thattu karanna',bar:'Settings',rows:['Profile','Privacy','<b>Linked devices</b>','Notifications'],hit:2},
+  {t:'<b>Link a device</b> thattu karanna',bar:'Linked devices',rows:['<b>Link a device</b>','Ubuntu • Chrome'],hit:0},
+  {t:'<b>Link with phone number instead</b> thattu karanna',bar:'Scan QR',rows:['Camera view...','<b>Link with phone number instead</b>'],hit:1},
+  {t:'Website eke code eka type karanna',bar:'Enter code',code:true,rows:[],hit:-1}
+ ],
+ qr:[
+  {t:'WhatsApp → Settings yanna',bar:'WhatsApp',rows:['Chats','<b>Settings</b>','Starred messages'],hit:1},
+  {t:'<b>Linked devices</b> thattu karanna',bar:'Settings',rows:['Profile','Privacy','<b>Linked devices</b>','Notifications'],hit:2},
+  {t:'<b>Link a device</b> thattu karanna',bar:'Linked devices',rows:['<b>Link a device</b>','Ubuntu • Chrome'],hit:0},
+  {t:'Me page eke QR eka scan karanna',bar:'Scan QR',qr:true,rows:[],hit:-1}
+ ]
+};
+let gi=0,gt;
+function buildGuide(){
+  const steps=GUIDE[mode];gi=0;
+  $('gsteps').innerHTML=steps.map((s,i)=>`<li><button type="button" data-i="${i}"><span class="n">${i+1}</span><span>${s.t}</span></button></li>`).join('');
+  $('gsteps').onclick=e=>{const b=e.target.closest('button');if(b){showStep(+b.dataset.i);restart()}};
+  showStep(0);restart();
+}
+function showStep(i){
+  const s=GUIDE[mode][i];gi=i;
+  $('gbar').textContent=s.bar;
+  $('grows').innerHTML=s.code?'<div class="row">Enter 8-character code</div><div class="fake-code">'+'<b></b>'.repeat(8)+'</div>':s.qr?'<div class="fake-qr"></div>':s.rows.map((r,k)=>`<div class="row${k===s.hit?' t':''}">${r}</div>`).join('');
+  document.querySelectorAll('#gsteps button').forEach((b,k)=>k===i?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
+}
+function restart(){clearInterval(gt);if(!matchMedia('(prefers-reduced-motion:reduce)').matches)gt=setInterval(()=>showStep((gi+1)%GUIDE[mode].length),2600)}
+async function findMedia(){
+  for(const [u,type] of [['/media/pair-guide.mp4','v'],['/media/pair-guide.webm','v'],['/media/pair-guide.gif','g']]){
+    try{
+      const r=await fetch(u,{method:'HEAD'});
+      if(r.ok&&!/html/.test(r.headers.get('content-type')||'')){
+        $('media').hidden=false;$('anim').hidden=true;
+        $('media').innerHTML=type==='v'?`<video src="${u}" controls autoplay muted loop playsinline></video>`:`<img class="gif" src="${u}" alt="How to link WhatsApp">`;
+        return;
+      }
+    }catch{}
+  }
+}
+buildGuide();findMedia();
+</script>
+</body></html>
